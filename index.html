@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b1730">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Geo Describe">
+<title>Geo Describe</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- 1. Setup -->
+  <section id="s-setup" class="screen active">
+    <header class="brand">
+      <h1>Geo Describe</h1>
+      <p>Describe the country on the map. Don't say its name, or anything that rhymes with it.</p>
+    </header>
+
+    <div class="card">
+      <div class="row"><span class="lbl">Teams</span>
+        <div class="stepper"><button type="button" data-step="teams" data-d="-1" aria-label="Fewer teams">−</button><output id="teamsOut">2</output><button type="button" data-step="teams" data-d="1" aria-label="More teams">+</button></div></div>
+      <div class="row"><span class="lbl">Players</span>
+        <div class="stepper"><button type="button" data-step="players" data-d="-1" aria-label="Fewer players">−</button><output id="playersOut">4</output><button type="button" data-step="players" data-d="1" aria-label="More players">+</button></div></div>
+      <label class="check"><input type="checkbox" id="namePlayers" checked><span>Enter player names</span></label>
+      <label class="check"><input type="checkbox" id="nameTeams"><span>Choose team names</span></label>
+      <label class="check"><input type="checkbox" id="sound" checked><span>Sound</span></label>
+    </div>
+
+    <div class="card">
+      <div class="slider-head"><label for="goal">Play to</label><output id="goalOut">30 points</output></div>
+      <input type="range" id="goal" min="0" max="15" step="1" value="2">
+      <div class="ticks"><span>10</span><span>All countries</span></div>
+      <p class="hint" id="goalHint"></p>
+      <div class="slider-head gap"><label for="time">Time per turn</label><output id="timeOut">60 seconds</output></div>
+      <input type="range" id="time" min="30" max="180" step="10" value="60">
+      <div class="ticks"><span>30s</span><span>3 min</span></div>
+    </div>
+
+    <div class="status" id="mapStatus" role="status">Loading map…</div>
+    <button type="button" class="primary" id="toPlayers" disabled>Next</button>
+  </section>
+
+  <!-- 2. Player names -->
+  <section id="s-players" class="screen">
+    <button type="button" class="ghost back" data-back="setup">Back</button>
+    <h2>Who's playing?</h2>
+    <p class="sub">Names are optional. Leave a name blank to use Player 1, Player 2…</p>
+    <div id="playerFields" class="fields"></div>
+    <button type="button" class="primary" id="toTeams">Split into teams</button>
+  </section>
+
+  <!-- 3. Teams -->
+  <section id="s-teams" class="screen">
+    <button type="button" class="ghost back" id="teamsBack">Back</button>
+    <h2>Your teams</h2>
+    <div id="teamList" class="teamlist"></div>
+    <button type="button" class="ghost" id="reshuffle">Shuffle again</button>
+    <button type="button" class="primary" id="startGame">Start game</button>
+  </section>
+
+  <!-- 4. Pass the phone -->
+  <section id="s-pass" class="screen pass">
+    <div class="topline"><button type="button" class="ghost small giveup">Give up</button><span id="passRound" class="roundtag"></span></div>
+    <p class="sub center">Pass the phone to</p>
+    <div class="bigteam" id="passTeam"></div>
+    <div class="describer"><b id="passPlayer"></b> describes</div>
+    <div id="passNote" class="note" hidden></div>
+    <div id="passScores" class="scores"></div>
+    <div class="spacer"></div>
+    <p class="rule">Describe the country without its name or anything that rhymes with it. One point for each country your team guesses.</p>
+    <button type="button" class="primary" id="startTurn">Start turn</button>
+  </section>
+
+  <!-- 5. Turn -->
+  <section id="s-turn" class="screen turn">
+    <div class="turn-top">
+      <button type="button" class="ghost small giveup">Give up</button>
+      <div class="who"><b id="turnTeam"></b><span id="turnPlayer"></span></div>
+      <div class="clock" id="clock" aria-live="off">1:00</div>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="country" id="countryName">—</div>
+    <div class="mapwrap" id="mapWrap">
+      <canvas id="map" aria-label="World map with the country highlighted"></canvas>
+      <div class="mapctl">
+        <button type="button" id="zin" aria-label="Zoom in">+</button>
+        <button type="button" id="zout" aria-label="Zoom out">−</button>
+        <button type="button" id="zfit" class="wide" aria-label="Re-centre on the country">Reset</button>
+      </div>
+    </div>
+    <div class="turn-bottom">
+      <div class="tally"><b id="turnScore">0</b><span>this turn</span></div>
+      <button type="button" class="primary got" id="gotIt">Got it</button>
+    </div>
+  </section>
+
+  <!-- 6. Time's up -->
+  <section id="s-timeup" class="screen timeup">
+    <h2 id="tuTitle">Time's up</h2>
+    <div class="bignum"><span id="tuNum">0</span><small id="tuLabel">points for Team 1</small></div>
+    <div id="tuList" class="chips"></div>
+    <div id="tuScores" class="scores"></div>
+    <div class="spacer"></div>
+    <button type="button" class="primary" id="tuNext">Next team</button>
+  </section>
+
+  <!-- 7. Final -->
+  <section id="s-final" class="screen final">
+    <h2 id="finTitle">Game over</h2>
+    <div class="winner" id="finWinner"></div>
+    <div id="finScores" class="scores"></div>
+    <div class="spacer"></div>
+    <button type="button" class="primary" id="rematch">Rematch, same teams</button>
+    <button type="button" class="ghost" id="newGame">New game</button>
+  </section>
+
+  <div id="modal" class="modal" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <h3 id="mTitle"></h3>
+      <p id="mText"></p>
+      <div class="dialog-btns">
+        <button type="button" class="ghost" id="mCancel">Keep playing</button>
+        <button type="button" class="danger" id="mOk">Give up</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="data/world.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
