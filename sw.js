@@ -1,5 +1,5 @@
 // Service worker: lets the game open and run offline after the first visit.
-const CACHE = 'geo-describe-v4';
+const CACHE = 'geo-describe-v5';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'hints.js', 'flags.js', 'manifest.webmanifest',
   'data/world.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 

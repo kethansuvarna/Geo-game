@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1730">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Geo Describe">
 <title>Geo Describe</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,17 +21,21 @@
   <section id="s-setup" class="screen active">
     <header class="brand">
       <h1>Geo Describe</h1>
-      <p>Describe the country on the map. Don't say its name, or anything that rhymes with it.</p>
+      <p>Describe the country. Don't say its name, or anything that rhymes with it.</p>
     </header>
 
     <div class="card">
-      <div class="row"><span class="lbl">Teams</span>
-        <div class="stepper"><button type="button" data-step="teams" data-d="-1" aria-label="Fewer teams">−</button><output id="teamsOut">2</output><button type="button" data-step="teams" data-d="1" aria-label="More teams">+</button></div></div>
-      <div class="row"><span class="lbl">Players</span>
-        <div class="stepper"><button type="button" data-step="players" data-d="-1" aria-label="Fewer players">−</button><output id="playersOut">4</output><button type="button" data-step="players" data-d="1" aria-label="More players">+</button></div></div>
-      <label class="check"><input type="checkbox" id="namePlayers" checked><span>Enter player names</span></label>
-      <label class="check"><input type="checkbox" id="nameTeams"><span>Choose team names</span></label>
-      <label class="check"><input type="checkbox" id="sound" checked><span>Sound</span></label>
+      <div class="pair">
+        <div class="cell"><span class="lbl">Teams</span>
+          <div class="stepper"><button type="button" data-step="teams" data-d="-1" aria-label="Fewer teams">−</button><output id="teamsOut">2</output><button type="button" data-step="teams" data-d="1" aria-label="More teams">+</button></div></div>
+        <div class="cell"><span class="lbl">Players</span>
+          <div class="stepper"><button type="button" data-step="players" data-d="-1" aria-label="Fewer players">−</button><output id="playersOut">4</output><button type="button" data-step="players" data-d="1" aria-label="More players">+</button></div></div>
+      </div>
+      <div class="chips-row">
+        <label class="chip"><input type="checkbox" id="namePlayers" checked><span>Player names</span></label>
+        <label class="chip"><input type="checkbox" id="nameTeams"><span>Team names</span></label>
+        <label class="chip"><input type="checkbox" id="sound" checked><span>Sound</span></label>
+      </div>
     </div>
 
     <div class="card">
@@ -45,6 +49,7 @@
     </div>
 
     <div class="status" id="mapStatus" role="status">Loading map…</div>
+    <div class="spacer"></div>
     <button type="button" class="primary" id="toPlayers" disabled>Next</button>
   </section>
 

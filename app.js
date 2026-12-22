@@ -98,7 +98,7 @@ const px = lon => (lon + 180) / 360 * WORLD;
 const py = lat => { const l = clamp(lat, -85, 85) * Math.PI / 180; return (1 - Math.log(Math.tan(Math.PI / 4 + l / 2)) / Math.PI) / 2 * WORLD; };
 const Y_TOP = py(84), Y_BOT = py(-58);
 
-const COL = { ocean: '#07111f', land: '#1f3560', border: '#3c5a94', gold: '#e8b84a', goldEdge: '#fff2c4', ring: '#e8b84a' };
+const COL = { ocean: '#08111e', land: '#1e335c', border: '#2e4a7c', gold: '#e8b84a', goldEdge: '#fff2c4', ring: '#e8b84a' };
 
 const MapView = {
   list: [], hl: null, ready: false,
@@ -107,12 +107,22 @@ const MapView = {
   anim: null, raf: 0,
 
   build(features) {
+    // Rings that cross the date line jump from lon 180 to -180, which would draw a stripe across the
+    // whole map. Make longitudes continuous instead; the map is then drawn again wrapped round the edge.
+    const unwrap = ring => {
+      let prev = null, off = 0;
+      return ring.map(([lo, la]) => {
+        if (prev !== null) { const d = lo - prev; if (d > 180) off -= 360; else if (d < -180) off += 360; }
+        prev = lo; return [lo + off, la];
+      });
+    };
     this.list = features.map(f => {
       const path = new Path2D();
       let bb = [Infinity, Infinity, Infinity, Infinity].map((v, i) => i < 2 ? Infinity : -Infinity);
       const parts = [];
       for (const poly of f.polys) {
-        const outer = poly[0].map(([lo, la]) => [px(lo), py(la)]);
+        const rings = poly.map(unwrap);
+        const outer = rings[0].map(([lo, la]) => [px(lo), py(la)]);
         let a = 0, pb = [Infinity, Infinity, -Infinity, -Infinity];
         for (let i = 0; i < outer.length; i++) {
           const [x1, y1] = outer[i], [x2, y2] = outer[(i + 1) % outer.length];
@@ -120,7 +130,7 @@ const MapView = {
           pb = [Math.min(pb[0], x1), Math.min(pb[1], y1), Math.max(pb[2], x1), Math.max(pb[3], y1)];
         }
         parts.push({ area: Math.abs(a / 2), bb: pb });
-        for (const r of poly) {
+        for (const r of rings) {
           r.forEach(([lo, la], i) => { const x = px(lo), y = py(la); i ? path.lineTo(x, y) : path.moveTo(x, y); bb = [Math.min(bb[0], x), Math.min(bb[1], y), Math.max(bb[2], x), Math.max(bb[3], y)]; });
           path.closePath();
         }
@@ -162,7 +172,7 @@ const MapView = {
   clampView() {
     const v = this.view;
     v.k = clamp(v.k, this.kMin(), this.kMax());
-    v.cx = clamp(v.cx, 0, WORLD); v.cy = clamp(v.cy, Y_TOP, Y_BOT);
+    v.cx = clamp(v.cx, -40, WORLD + 40); v.cy = clamp(v.cy, Y_TOP, Y_BOT);
   },
 
   draw() {
@@ -173,22 +183,36 @@ const MapView = {
     ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - view.cx * k), dpr * (H / 2 - view.cy * k));
     const x0 = view.cx - W / 2 / k, x1 = view.cx + W / 2 / k, y0 = view.cy - H / 2 / k, y1 = view.cy + H / 2 / k;
     ctx.lineJoin = 'round';
-    ctx.fillStyle = COL.land; ctx.strokeStyle = COL.border; ctx.lineWidth = 0.8 / k;
-    for (const c of this.list) {
-      if (c === this.hl) continue;
-      if (c.bb[2] < x0 || c.bb[0] > x1 || c.bb[3] < y0 || c.bb[1] > y1) continue;
-      ctx.fill(c.path, 'evenodd'); ctx.stroke(c.path);
+    // Draw the world again beyond either edge so countries on the date line (Russia, Fiji...) look whole.
+    const offs = [0];
+    if (x0 < 60) offs.push(-WORLD);
+    if (x1 > WORLD - 60) offs.push(WORLD);
+    const hit = (c, o) => !(c.bb[2] + o < x0 || c.bb[0] + o > x1 || c.bb[3] < y0 || c.bb[1] > y1);
+    ctx.fillStyle = COL.land; ctx.strokeStyle = COL.border; ctx.lineWidth = 0.7 / k;
+    for (const o of offs) {
+      ctx.save(); ctx.translate(o, 0);
+      for (const c of this.list) {
+        if (c === this.hl || !hit(c, o)) continue;
+        ctx.fill(c.path, 'evenodd'); ctx.stroke(c.path);
+      }
+      ctx.restore();
     }
     const h = this.hl;
     if (h) {
       ctx.fillStyle = COL.gold; ctx.strokeStyle = COL.goldEdge; ctx.lineWidth = 1.2 / k;
-      ctx.fill(h.path, 'evenodd'); ctx.stroke(h.path);
+      for (const o of offs) {
+        if (!hit(h, o)) continue;
+        ctx.save(); ctx.translate(o, 0); ctx.fill(h.path, 'evenodd'); ctx.stroke(h.path); ctx.restore();
+      }
       // Tiny countries: draw a ring so they can still be found.
       if (h.size * k < 18) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const sx = (h.mid[0] - view.cx) * k + W / 2, sy = (h.mid[1] - view.cy) * k + H / 2;
         ctx.strokeStyle = COL.ring; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(sx, sy, 16, 0, Math.PI * 2); ctx.stroke();
+        for (const o of offs) {
+          const sx = (h.mid[0] + o - view.cx) * k + W / 2, sy = (h.mid[1] - view.cy) * k + H / 2;
+          if (sx < -20 || sx > W + 20) continue;
+          ctx.beginPath(); ctx.arc(sx, sy, 16, 0, Math.PI * 2); ctx.stroke();
+        }
       }
     }
   },
@@ -221,7 +245,7 @@ const MapView = {
   animateTo(t, animate) {
     cancelAnimationFrame(this.anim);
     if (!animate) { this.view = { ...t }; this.clampView(); this.draw(); return; }
-    const s = { ...this.view }, start = performance.now(), dur = 550;
+    const s = { ...this.view }, start = performance.now(), dur = 350;
     const step = now => {
       const p = clamp((now - start) / dur, 0, 1), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
       this.view.cx = s.cx + (t.cx - s.cx) * e; this.view.cy = s.cy + (t.cy - s.cy) * e;
@@ -651,6 +675,29 @@ async function boot() {
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
+
+/* Triple-tap the title on the setup screen to see screen measurements (handy if the layout looks off). */
+let titleTaps = 0, titleTimer = 0;
+$('.brand h1').addEventListener('click', () => {
+  titleTaps++; clearTimeout(titleTimer); titleTimer = setTimeout(() => { titleTaps = 0; }, 600);
+  if (titleTaps < 3) return;
+  titleTaps = 0;
+  const old = $('#dbg'); if (old) { old.remove(); return; }
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) 0';
+  document.body.appendChild(probe);
+  const cs = getComputedStyle(probe), vv = window.visualViewport;
+  const r = $('#app').getBoundingClientRect();
+  const lines = ['window ' + innerWidth + ' x ' + innerHeight, 'screen ' + screen.width + ' x ' + screen.height,
+    'visualViewport ' + (vv ? Math.round(vv.width) + ' x ' + Math.round(vv.height) : 'n/a'),
+    'safe area top ' + cs.paddingTop + ', bottom ' + cs.paddingBottom,
+    'home screen app: ' + (navigator.standalone || matchMedia('(display-mode: standalone)').matches),
+    'game area ' + Math.round(r.top) + ' to ' + Math.round(r.bottom)];
+  probe.remove();
+  const d = document.createElement('pre'); d.id = 'dbg'; d.textContent = lines.join('\n') + '\n(tap to close)';
+  d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:50;margin:0;padding:10px;border-radius:10px;background:rgba(0,0,0,.85);color:#fff;font:12px/1.4 monospace;white-space:pre-wrap';
+  d.addEventListener('click', () => d.remove()); document.body.appendChild(d);
+});
 
 window.GeoDescribe = { decodeTopo, norm, pickCountries, MapView, G, CANON };
 boot();
