@@ -44,12 +44,13 @@ The setup screen shows "Map ready · N countries" once it has loaded.
 - **Give up** (top left) pauses the clock and asks before ending the game.
 - **Skip** swaps the country for another one at no cost (a skipped country comes back later).
 - **Hint** (top left of the map) reveals one clue at a time: where it is, its neighbours, what it is famous for, then its capital and language.
+- Each country shows its flag next to its name (flag emoji: fine on iPhone and Android, but Windows desktop browsers show two letters instead).
 - Map: drag to pan, pinch or double-tap to zoom, **Reset** re-centres on the country.
 
 ## Files
 
 - `index.html`, `style.css`, `app.js`: the game
-- `hints.js`: the clues for each country
+- `hints.js`: the clues for each country; `flags.js`: country codes for the flag emoji
 - `data/world.js`: map data (placeholder until you run `get-map.sh`)
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline support and the Home Screen app
 - After changing any file, bump `CACHE` in `sw.js` (for example to `geo-describe-v2`).

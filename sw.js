@@ -1,6 +1,6 @@
 // Service worker: lets the game open and run offline after the first visit.
-const CACHE = 'geo-describe-v2';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'hints.js', 'manifest.webmanifest',
+const CACHE = 'geo-describe-v3';
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'hints.js', 'flags.js', 'manifest.webmanifest',
   'data/world.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

@@ -201,9 +201,11 @@ const MapView = {
   },
 
   focusTarget(c) {
+    // Show the country with plenty of surroundings: view = 2.2x the country plus a fixed margin (about 28 degrees),
+    // so small countries show their whole region and big ones still show their neighbours.
     const bw = Math.max(c.fb[2] - c.fb[0], 0.001), bh = Math.max(c.fb[3] - c.fb[1], 0.001);
-    let k = Math.min(this.W * 0.8 / bw, this.H * 0.8 / bh);
-    k = clamp(k, this.kMin(), Math.min(this.kMax(), this.W / 5));
+    const spanW = bw * 2.2 + 78, spanH = bh * 2.2 + 78;
+    const k = clamp(Math.min(this.W / spanW, this.H / spanH), this.kMin(), this.kMax());
     return { cx: (c.fb[0] + c.fb[2]) / 2, cy: (c.fb[1] + c.fb[3]) / 2, k };
   },
 
@@ -506,6 +508,11 @@ function startTurn() {
   lockScreen(); tick(); clearInterval(tickTimer); tickTimer = setInterval(tick, 100);
 }
 
+function flagEmoji(name) {
+  const code = window.ISO && window.ISO[name];
+  return code ? String.fromCodePoint(...[...code].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65)) : '';
+}
+
 let hintShown = 0, hintList = null;
 function resetHints(c) {
   hintShown = 0; hintList = (window.HINTS && window.HINTS[c.name]) || null;
@@ -524,7 +531,8 @@ $('#hintBtn').addEventListener('click', () => {
 function showCountry(c, animate = true) {
   resetHints(c);
   $('#skipBtn').disabled = goalValue() === Infinity && G.deck.length === 0;
-  const el = $('#countryName'); el.textContent = c.name; el.classList.toggle('long', c.name.length > 16);
+  $('#countryName').textContent = c.name; $('#countryBox').classList.toggle('long', c.name.length > 16);
+  $('#flag').textContent = flagEmoji(c.name);
   MapView.focus(c, animate);
 }
 

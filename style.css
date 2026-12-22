@@ -91,6 +91,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .bar{height:6px;background:var(--panel);border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left}
 .country{font:700 clamp(1.7rem,8.5vw,2.6rem)/1.08 var(--serif);color:var(--gold);text-align:center;padding:6px 4px;min-height:2.3em;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.flag{font-size:.95em;line-height:1;margin-right:.35em;flex:none}
+.flag:empty{display:none}
 .country.long{font-size:clamp(1.4rem,6.8vw,2rem)}
 .mapwrap{position:relative;flex:1;min-height:180px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#07111f}
 #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
