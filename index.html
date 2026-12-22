@@ -90,6 +90,8 @@
     <div class="country" id="countryName">—</div>
     <div class="mapwrap" id="mapWrap">
       <canvas id="map" aria-label="World map with the country highlighted"></canvas>
+      <button type="button" id="hintBtn" class="hintbtn">Hint</button>
+      <div id="hintBox" class="hintbox" hidden></div>
       <div class="mapctl">
         <button type="button" id="zin" aria-label="Zoom in">+</button>
         <button type="button" id="zout" aria-label="Zoom out">−</button>
@@ -98,6 +100,7 @@
     </div>
     <div class="turn-bottom">
       <div class="tally"><b id="turnScore">0</b><span>this turn</span></div>
+      <button type="button" class="ghost skip" id="skipBtn">Skip</button>
       <button type="button" class="primary got" id="gotIt">Got it</button>
     </div>
   </section>
@@ -135,6 +138,7 @@
 </main>
 
 <script src="data/world.js"></script>
+<script src="hints.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

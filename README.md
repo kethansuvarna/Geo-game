@@ -42,11 +42,14 @@ The setup screen shows "Map ready · N countries" once it has loaded.
 - Play ends after the round in which a team reaches the target (a tie at the top gets an extra round).
   With **All countries** it ends when every country has been used.
 - **Give up** (top left) pauses the clock and asks before ending the game.
+- **Skip** swaps the country for another one at no cost (a skipped country comes back later).
+- **Hint** (top left of the map) reveals one clue at a time: where it is, its neighbours, what it is famous for, then its capital and language.
 - Map: drag to pan, pinch or double-tap to zoom, **Reset** re-centres on the country.
 
 ## Files
 
 - `index.html`, `style.css`, `app.js`: the game
+- `hints.js`: the clues for each country
 - `data/world.js`: map data (placeholder until you run `get-map.sh`)
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline support and the Home Screen app
 - After changing any file, bump `CACHE` in `sw.js` (for example to `geo-describe-v2`).

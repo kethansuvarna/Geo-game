@@ -98,11 +98,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .mapctl button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(20,37,74,.92);font-size:1.4rem;line-height:1}
 .mapctl button.wide{font-size:.8rem;font-weight:600}
 .mapctl button:active{background:var(--gold);color:var(--navy)}
-.turn-bottom{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.turn-bottom{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center}
+.skip{min-height:72px;font-size:1.05rem;padding:0 16px}
+.skip:disabled{opacity:.35}
+.hintbtn{position:absolute;left:8px;top:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--gold);background:rgba(20,37,74,.92);font-weight:700;color:var(--gold);cursor:pointer;z-index:2}
+.hintbtn:disabled{opacity:.5;color:var(--muted);border-color:var(--line)}
+.hintbtn:active:not(:disabled){background:var(--gold);color:var(--navy)}
+.hintbox{position:absolute;left:8px;right:8px;top:60px;max-height:calc(100% - 130px);overflow:hidden;background:rgba(11,23,48,.93);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:.95rem;pointer-events:none;z-index:1}
+.hintbox[hidden]{display:none}
+.hintbox p+p{margin-top:6px}
 .tally{display:flex;flex-direction:column;align-items:center;min-width:72px}
 .tally b{font:700 2rem/1 var(--serif);color:var(--gold)}
 .tally span{color:var(--muted);font-size:.8rem}
 .got{min-height:72px;font-size:1.5rem}
+@media (max-width:360px){.skip{padding:0 10px}}
 
 .timeup,.final{text-align:center}
 .timeup h2,.final h2{margin-top:6px}

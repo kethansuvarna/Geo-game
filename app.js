@@ -506,7 +506,24 @@ function startTurn() {
   lockScreen(); tick(); clearInterval(tickTimer); tickTimer = setInterval(tick, 100);
 }
 
+let hintShown = 0, hintList = null;
+function resetHints(c) {
+  hintShown = 0; hintList = (window.HINTS && window.HINTS[c.name]) || null;
+  const box = $('#hintBox'); box.hidden = true; box.innerHTML = '';
+  const b = $('#hintBtn'); b.hidden = !hintList; b.disabled = false; b.textContent = 'Hint';
+}
+$('#hintBtn').addEventListener('click', () => {
+  const t = G.turn; if (!hintList || !t || !t.active || t.pausedAt || hintShown >= hintList.length) return;
+  const p = document.createElement('p'); p.textContent = hintList[hintShown++];
+  const box = $('#hintBox'); box.hidden = false; box.appendChild(p);
+  const b = $('#hintBtn');
+  if (hintShown >= hintList.length) { b.textContent = 'No more hints'; b.disabled = true; }
+  else b.textContent = 'Another hint (' + hintShown + '/' + hintList.length + ')';
+});
+
 function showCountry(c, animate = true) {
+  resetHints(c);
+  $('#skipBtn').disabled = goalValue() === Infinity && G.deck.length === 0;
   const el = $('#countryName'); el.textContent = c.name; el.classList.toggle('long', c.name.length > 16);
   MapView.focus(c, animate);
 }
@@ -533,6 +550,17 @@ $('#gotIt').addEventListener('click', () => {
   $('#turnScore').textContent = t.score; buzz(15); beep(700, .07, .12);
   const next = drawCountry();
   if (!next) return finishTurn('deck');
+  showCountry(next);
+});
+
+$('#skipBtn').addEventListener('click', () => {
+  const t = G.turn; if (!t || !t.active || t.pausedAt) return;
+  const now = Date.now(); if (now - t.lastTap < 350) return; t.lastTap = now;
+  if (goalValue() === Infinity && G.deck.length === 0) return;     // last country: nothing to skip to
+  const skipped = G.lastShown, next = drawCountry();
+  if (!next) return;
+  G.deck.unshift(skipped);                                          // skipped country comes back at the end of the deck
+  buzz(10); beep(400, .06, .1);
   showCountry(next);
 });
 
@@ -616,6 +644,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 
-window.GeoDescribe = { decodeTopo, norm, pickCountries, MapView, G };
+window.GeoDescribe = { decodeTopo, norm, pickCountries, MapView, G, CANON };
 boot();
 })();
