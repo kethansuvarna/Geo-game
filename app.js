@@ -371,8 +371,8 @@ function renderSetup() {
   const g = goalValue();
   $('#goalOut').textContent = g === Infinity ? 'All countries' : g + ' points';
   $('#goalHint').textContent = g === Infinity
-    ? 'The game ends when every country has been used. Most points wins.'
-    : 'The game ends after the round in which a team reaches ' + g + '. Most points wins.';
+    ? 'Ends when every country has been used.'
+    : 'Ends after the round in which a team reaches ' + g + '.';
   const t = +c.time; $('#timeOut').textContent = t >= 60 && t % 60 === 0 ? (t / 60) + (t === 60 ? ' minute' : ' minutes') : t + ' seconds';
 }
 
